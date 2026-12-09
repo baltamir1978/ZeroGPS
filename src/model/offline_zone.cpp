@@ -4,6 +4,8 @@
 
 #include "offline_zone.h"
 
+#include "i18n.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -108,7 +110,7 @@ std::string format_bytes(long long bytes) {
         std::snprintf(buf, sizeof(buf), "%.0f KB", std::max(0.0, kb));
     }
     std::string out = buf;
-    std::replace(out.begin(), out.end(), '.', ',');
+    std::replace(out.begin(), out.end(), '.', i18n::decimal_separator());
     return out;
 }
 
@@ -119,7 +121,7 @@ std::string format_count(long long value) {
     int count = 0;
     for (auto it = digits.rbegin(); it != digits.rend(); ++it) {
         if (count > 0 && count % 3 == 0) {
-            out.push_back('.');
+            out.push_back(i18n::thousands_separator());
         }
         out.push_back(*it);
         ++count;

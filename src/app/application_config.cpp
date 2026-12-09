@@ -90,6 +90,10 @@ bool load_application_config(const std::string& path,
         }
 
         const auto key = lowercase(trim(line.substr(0, separator)));
+        if (section == "application" && key == "language") {
+            config.language = lowercase(trim(line.substr(separator + 1)));
+            continue;
+        }
         if (section == "application" && key == "dark_mode") {
             if (!parse_bool(line.substr(separator + 1), config.dark_mode)) {
                 error = "invalid dark_mode value at line " + std::to_string(line_number);
@@ -134,6 +138,9 @@ bool save_application_config(const std::string& path,
     std::vector<Setting> settings = {
         {"dark_mode", config.dark_mode ? "dark_mode=yes" : "dark_mode=no", false},
     };
+    if (!config.language.empty()) {
+        settings.push_back({"language", "language=" + config.language, false});
+    }
     const auto write_missing = [&settings](std::vector<std::string>& out) {
         for (auto& setting : settings) {
             if (!setting.written) {

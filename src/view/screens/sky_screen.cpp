@@ -4,6 +4,8 @@
 
 #include "sky_screen.h"
 
+#include "i18n.h"
+
 #include "asset_manager.h"
 #include "theme.h"
 
@@ -129,7 +131,7 @@ void SkyScreen::build_content(lv_obj_t* content) {
     lv_line_set_points(cross_v_, cross_v_pts_.data(), cross_v_pts_.size());
 
     // N arriba; Oeste es «O».
-    const char* names[4] = {"N", "E", "S", "O"};
+    const char* names[4] = {"N", "E", "S", i18n::tr("O")};
     const int32_t pos[4][2] = {{kCx + 3, kCy - kR + 1}, {kCx + kR - 9, kCy + 1},
                                {kCx + 3, kCy + kR - 13}, {kCx - kR + 3, kCy + 1}};
     for (int i = 0; i < 4; ++i) {
@@ -219,7 +221,7 @@ void SkyScreen::refresh() {
     }
     char buf[64];
     if (unplaced > 0) {
-        std::snprintf(buf, sizeof(buf), "+%d sin situar", unplaced);
+        std::snprintf(buf, sizeof(buf), i18n::tr("+%d sin situar"), unplaced);
         set_text(unplaced_, buf);
     } else {
         set_text(unplaced_, "");
@@ -227,7 +229,7 @@ void SkyScreen::refresh() {
 
     // --- Datos ---
     const int mode = fix_.fix_mode > 0 ? fix_.fix_mode : (fix_.valid ? 3 : 1);
-    const char* state = !fix_.valid || mode <= 1 ? "Sin posición" : (mode == 2 ? "Fix 2D" : "Fix 3D");
+    const char* state = !fix_.valid || mode <= 1 ? i18n::tr("Sin posición") : (mode == 2 ? "Fix 2D" : "Fix 3D");
     std::snprintf(buf, sizeof(buf), "%s · %d/%zu sat", state, used > 0 ? used : fix_.satellites,
                   fix_.sky.size());
     set_text(info_[0], buf);
@@ -235,7 +237,7 @@ void SkyScreen::refresh() {
     if (fix_.valid) {
         std::snprintf(buf, sizeof(buf), "%.5f° %s", std::fabs(fix_.lat), fix_.lat >= 0 ? "N" : "S");
         set_text(info_[1], buf);
-        std::snprintf(buf, sizeof(buf), "%.5f° %s", std::fabs(fix_.lon), fix_.lon >= 0 ? "E" : "O");
+        std::snprintf(buf, sizeof(buf), "%.5f° %s", std::fabs(fix_.lon), fix_.lon >= 0 ? "E" : i18n::tr("O"));
         set_text(info_[2], buf);
         if (mode == 2) {
             set_text(info_[3], "Alt —  (fix 2D)");
@@ -250,9 +252,9 @@ void SkyScreen::refresh() {
     }
 
     if (fix_.valid && fix_.hdop > 0.0) {
-        std::snprintf(buf, sizeof(buf), "Precisión ≈ ±%.0f m", std::max(1.0, fix_.hdop * kUereM));
+        std::snprintf(buf, sizeof(buf), i18n::tr("Precisión ≈ ±%.0f m"), std::max(1.0, fix_.hdop * kUereM));
     } else {
-        std::snprintf(buf, sizeof(buf), "Precisión —");
+        std::snprintf(buf, sizeof(buf), "%s", i18n::tr("Precisión —"));
     }
     set_text(info_[4], buf);
 
@@ -269,7 +271,7 @@ void SkyScreen::refresh() {
         std::snprintf(buf, sizeof(buf), "%02d:%02d:%02d UTC", fix_.hour, fix_.minute,
                       static_cast<int>(fix_.second));
     } else {
-        std::snprintf(buf, sizeof(buf), "Hora —");
+        std::snprintf(buf, sizeof(buf), "%s", i18n::tr("Hora —"));
     }
     set_text(info_[6], buf);
 

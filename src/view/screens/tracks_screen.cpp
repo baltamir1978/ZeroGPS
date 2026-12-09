@@ -4,6 +4,8 @@
 
 #include "tracks_screen.h"
 
+#include "i18n.h"
+
 #include "asset_manager.h"
 #include "gps_gpx.h"
 #include "offline_zone.h"
@@ -92,7 +94,7 @@ void TracksScreen::reload() {
 std::string TracksScreen::info_for(const platform::TrackFile& file) {
     const auto rec = gps_.recording_status();
     if (rec.active && same_file(rec.path, file.path)) {
-        return "grabando";
+        return i18n::tr("grabando");
     }
     const auto it = info_cache_.find(file.path);
     if (it != info_cache_.end()) {
@@ -106,7 +108,7 @@ std::string TracksScreen::info_for(const platform::TrackFile& file) {
         info = gps::format_distance(gps::track_length_m(track)) + " · " +
                std::to_string(track.points.size()) + " pt";
     } else {
-        info = "ilegible";
+        info = i18n::tr("ilegible");
     }
     info_cache_[file.path] = info;
     return info;
@@ -143,16 +145,16 @@ void TracksScreen::refresh() {
 
         if (index == 0) {
             if (rec.active) {
-                lv_label_set_text(row.name, "■ Parar y guardar");
+                lv_label_set_text(row.name, i18n::tr("■ Parar y guardar"));
                 std::string info = gps::format_distance(rec.length_m) + " · " +
                                    gps::format_duration(rec.elapsed_s);
                 if (!gps_.fix().valid) {
-                    info += " · sin señal";
+                    info += i18n::tr(" · sin señal");
                 }
                 lv_label_set_text(row.info, info.c_str());
             } else {
-                lv_label_set_text(row.name, "● Grabar track nuevo");
-                lv_label_set_text(row.info, files_.empty() ? "aún no hay tracks" : "");
+                lv_label_set_text(row.name, i18n::tr("● Grabar track nuevo"));
+                lv_label_set_text(row.info, files_.empty() ? i18n::tr("aún no hay tracks") : "");
             }
             if (!is_selected) {
                 lv_obj_set_style_text_color(row.name, lv_color_hex(0xD32F2F), 0);
@@ -164,15 +166,15 @@ void TracksScreen::refresh() {
         lv_label_set_text(row.info, info_for(file).c_str());
     }
 
-    const char* hint = "ENTER abrir   D borrar   Q quitar del mapa   R grabar";
+    const char* hint = i18n::tr("ENTER abrir   D borrar   Q quitar del mapa   R grabar");
     std::string text;
     if (pending_delete_ > 0) {
-        text = "D otra vez: borrar este track     ESC: no";
+        text = i18n::tr("D otra vez: borrar este track     ESC: no");
         hint = text.c_str();
     } else if (!message_.empty()) {
         hint = message_.c_str();
     } else if (selected_ == 0) {
-        hint = rec.active ? "ENTER parar y guardar en ~/Tracks" : "ENTER empezar a grabar (sigue aunque salgas)";
+        hint = rec.active ? i18n::tr("ENTER parar y guardar en ~/Tracks") : i18n::tr("ENTER empezar a grabar (sigue aunque salgas)");
     }
     lv_label_set_text(hint_, hint);
     lv_obj_set_style_text_color(hint_, pending_delete_ > 0 ? lv_color_hex(0xE53935) : colors.text_disabled, 0);
@@ -228,11 +230,11 @@ bool TracksScreen::handle_key(uint32_t key) {
                 const auto& file = files_[static_cast<std::size_t>(selected_ - 1)];
                 const auto rec = gps_.recording_status();
                 if (rec.active && same_file(rec.path, file.path)) {
-                    message_ = "No se puede borrar: se está grabando";
+                    message_ = i18n::tr("No se puede borrar: se está grabando");
                 } else {
                     platform::delete_file(file.path);
                     info_cache_.erase(file.path);
-                    message_ = "Borrado " + file.name;
+                    message_ = i18n::tr("Borrado ") + file.name;
                 }
                 reload();
             } else {
@@ -243,7 +245,7 @@ bool TracksScreen::handle_key(uint32_t key) {
         case 'Q':
             pending_delete_ = -1;
             gps_.clear_overlay();
-            message_ = "Track quitado del mapa";
+            message_ = i18n::tr("Track quitado del mapa");
             break;
         default:
             return false;
@@ -264,13 +266,13 @@ bool TracksScreen::handle_back() {
 void TracksScreen::toggle_recording() {
     if (gps_.recording()) {
         const std::string path = gps_.stop_recording();
-        message_ = path.empty() ? "Parado (sin puntos, no se guardó)"
-                                : "Guardado en ~/Tracks/" + std::filesystem::path(path).filename().string();
+        message_ = path.empty() ? std::string(i18n::tr("Parado (sin puntos, no se guardó)"))
+                                : i18n::tr("Guardado en ~/Tracks/") + std::filesystem::path(path).filename().string();
         info_cache_.clear();
         reload();
     } else {
         gps_.start_recording();
-        message_ = "Grabando… puedes volver al mapa";
+        message_ = i18n::tr("Grabando… puedes volver al mapa");
     }
     update_timer();
 }
@@ -283,7 +285,7 @@ void TracksScreen::open_selected() {
     gps::Track track;
     std::string error;
     if (!gps::load_gpx_file(file.path, track, error) || track.points.empty()) {
-        message_ = "No se pudo leer " + file.name;
+        message_ = i18n::tr("No se pudo leer ") + file.name;
         refresh();
         return;
     }

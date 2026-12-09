@@ -6,7 +6,8 @@ AT6668). En el lanzador y en la tienda se llama **IGN GPS**; el repositorio y el
 `zerogps`.
 
 > **Sólo para España.** Los mapas son del IGN: fuera de lo que cubre (España) no hay mapa.
-> La interfaz está en español.
+> La interfaz está en español y en inglés (desde la 0.6.0): sale en el idioma del sistema y `L`,
+> en el menú, cambia de uno a otro.
 
 ![Mapa topográfico](screenshot/map.png) ![Satélite](screenshot/satellite.png)
 ![Satélites](screenshot/sky.png) ![Menú](screenshot/home.png)
@@ -71,6 +72,7 @@ atajos son letras.
 | | `T` | Claro / oscuro |
 | | `Esc` / mantener `Esc` | Atrás / salir |
 | Menú | `F` / `X` · `ENTER` | Elegir · abrir |
+| | `L` | Español / inglés (se recuerda) |
 | Mapa | Flechas (`F` `Z` `X` `C`, con o sin `Fn`) | Mover el mapa |
 | | `ENTER` | Centrar en mi posición |
 | | `Q` / `A` | Acercar / alejar (también `+` `-` `.` `,` en la capa de símbolos) |
@@ -145,6 +147,12 @@ El código es MIT (ver `LICENSE`). Las teselas incluidas en `assets/tiles` son d
 bajo CC-BY 4.0.
 
 ## Estado
+
+**0.6.0** (9-dic-2026): **en español y en inglés.** Lo pidió ShadowXGP en la tienda. Sale en el
+idioma del sistema (`LANG` que empiece por `es`: español; si no, inglés) y `L` en el menú lo
+cambia y lo guarda en `~/.config/zerogps/zerogps.conf` (`language=es|en`). En inglés también los
+números: punto decimal y coma de millares.
+
 
 **0.5.0** (20-nov-2026): mapa con los tres mapas del IGN, pantalla de satélites, tracks GPX,
 mapas offline (los tres a la vez) y modo online; recuerda la última posición. En el aparato

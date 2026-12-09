@@ -102,8 +102,15 @@ Detalle en la memoria `cardputer-caps-hardware`. Numeración **BCM** del CM0:
   teclado (evdev).
 - `Esc` corto «atrás», `Esc` mantenido sale; `Fn`+`H` ayuda, `Fn`+`J` captura.
 - Flechas en `F`/`Z`/`X`/`C` (con o sin `Fn`), tratadas como flechas por el viewmodel.
-- **Interfaz en español** (lo pidió Bruno el 20-nov-2026: «esta va a ir sola»). Es la
-  excepción: las demás apps del aparato están en inglés.
+- **Interfaz en español y en inglés** desde la 0.6.0 (hasta entonces sólo en español: Bruno,
+  20-nov-2026, «esta va a ir sola»; ShadowXGP pidió inglés en la tienda el 9-dic-2026 y Bruno
+  eligió bilingüe). `src/model/i18n`: el texto en español es la clave y `i18n::tr("…")` da el
+  inglés de la tabla de `i18n.cpp`. **Todo texto nuevo de la interfaz va con `tr()` y su
+  traducción en la tabla**: `tests/i18n_coverage.py` (en ctest) falla si falta alguno, e
+  `i18n_test` comprueba que los `%d`/`%s` coinciden. Las tablas que se traducen al pintarlas
+  (menú, ayuda, filas de descargas) también las mira el guion. Idioma: `language=` de
+  `zerogps.conf` si se ha pulsado `L` en el menú; si no, `LANG`. Separadores de números según
+  el idioma (`i18n::decimal_separator`).
 
 ## Versiones y entrega
 
@@ -123,6 +130,12 @@ Detalle en la memoria `cardputer-caps-hardware`. Numeración **BCM** del CM0:
 
 ## Estado
 
+- **0.6.0 (9-dic-2026) — en español y en inglés.** Ver arriba (Convenciones). `L` en el menú
+  (en la ayuda y en la pista), el idioma se guarda al pulsarla; el título de la pantalla y el
+  menú cambian al momento, el resto al entrar en cada pantalla. `Tools/compilar.sh` monta el SDK
+  de `.cache` en Docker (como ZeroPower 0.1.9: en plex el enlace no llevaba a ningún sitio).
+  Probado en el simulador (las cinco pantallas en inglés, `L` y vuelta a español, y que guarda
+  `language=`); **sin probar en el aparato** (desinstalada desde el 24-nov-2026).
 - **0.5.1 (20-nov-2026) — la app ya no gasta un núcleo entero; instalada.**
   - En el aparato el hilo de LVGL estaba **siempre al 100 % de un núcleo**: sin
     `lv_delay_set_cb`, `lv_delay_ms(5)` espera dando vueltas (lo confirmó gdb: todo el tiempo

@@ -5,6 +5,7 @@
 #include "home_screen.h"
 
 #include "asset_manager.h"
+#include "i18n.h"
 #include "theme.h"
 
 #include <array>
@@ -58,13 +59,13 @@ void HomeScreen::build_content(lv_obj_t* content) {
         cards_[i] = card;
 
         auto* name = lv_label_create(card);
-        lv_label_set_text(name, kEntries[i].name);
+        lv_label_set_text(name, i18n::tr(kEntries[i].name));
         lv_obj_set_style_text_font(name, name_font ? name_font : &lv_font_montserrat_16, 0);
         lv_obj_align(name, LV_ALIGN_LEFT_MID, 12, 0);
         names_[i] = name;
 
         auto* subtitle = lv_label_create(card);
-        lv_label_set_text(subtitle, kEntries[i].subtitle);
+        lv_label_set_text(subtitle, i18n::tr(kEntries[i].subtitle));
         lv_obj_set_style_text_font(subtitle, subtitle_font ? subtitle_font : &lv_font_montserrat_12, 0);
         lv_obj_align(subtitle, LV_ALIGN_RIGHT_MID, -12, 0);
         subtitles_[i] = subtitle;
@@ -79,6 +80,7 @@ void HomeScreen::build_content(lv_obj_t* content) {
     // Al añadir cada observador LVGL lo llama una vez: eso hace el primer pintado.
     lv_subject_add_observer_obj(view_model().menu_index_subject(), refresh_observer, content, this);
     lv_subject_add_observer_obj(view_model().dark_mode_subject(), refresh_observer, content, this);
+    lv_subject_add_observer_obj(view_model().language_subject(), refresh_observer, content, this);
 }
 
 void HomeScreen::refresh() {
@@ -90,6 +92,9 @@ void HomeScreen::refresh() {
 
     for (std::size_t i = 0; i < cards_.size(); ++i) {
         const bool is_selected = static_cast<int>(i) == selected;
+        // Los textos también, por si se ha cambiado el idioma (L).
+        lv_label_set_text(names_[i], i18n::tr(kEntries[i].name));
+        lv_label_set_text(subtitles_[i], i18n::tr(kEntries[i].subtitle));
         lv_obj_set_style_bg_color(cards_[i], is_selected ? colors.primary : colors.surface, 0);
         lv_obj_set_style_border_color(cards_[i], is_selected ? colors.primary : colors.border, 0);
         // Sobre el color de selección el texto va con el color de fondo, que contrasta.
@@ -98,7 +103,7 @@ void HomeScreen::refresh() {
             subtitles_[i], is_selected ? colors.background : colors.text_disabled, 0);
     }
 
-    lv_label_set_text(hint_, "ENTER abrir     F/X mover     ESC largo: salir");
+    lv_label_set_text(hint_, i18n::tr("ENTER abrir  F/X mover  L English  ESC largo: salir"));
     lv_obj_set_style_text_color(hint_, colors.text_disabled, 0);
 }
 

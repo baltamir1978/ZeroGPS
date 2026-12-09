@@ -6,6 +6,8 @@
 
 #include "help_popup.h"
 
+#include "i18n.h"
+
 #include "asset_manager.h"
 #include "base_viewmodel.h"
 #include "theme.h"
@@ -22,10 +24,11 @@ struct HelpRow {
 };
 
 // Las flechas valen con o sin Fn: F, X, Z y C son las teclas que las llevan pintadas.
-constexpr std::array<HelpRow, 4> kHomeRows = {{
+constexpr std::array<HelpRow, 5> kHomeRows = {{
     {"F / X", "Mover"},
     {"ENTER", "Abrir"},
     {"T", "Claro / oscuro"},
+    {"L", "Idioma: English / español"},
     {"MANTENER ESC", "Salir"},
 }};
 
@@ -119,7 +122,7 @@ void HelpPopup::build() {
     lv_obj_add_flag(panel_, LV_OBJ_FLAG_CLICKABLE);
 
     title_ = lv_label_create(panel_);
-    lv_label_set_text(title_, "Teclas");
+    lv_label_set_text(title_, i18n::tr("Teclas"));
     auto* title_font = assets_.load_standard_font(15);
     lv_obj_set_style_text_font(title_, title_font ? title_font : &lv_font_montserrat_14, 0);
     lv_obj_align(title_, LV_ALIGN_TOP_LEFT, 12, 9);
@@ -165,7 +168,7 @@ void HelpPopup::build() {
     }
 
     footer_ = lv_label_create(panel_);
-    lv_label_set_text(footer_, "Fn+H / ESC  cerrar    Fn+J  captura");
+    lv_label_set_text(footer_, i18n::tr("Fn+H / ESC  cerrar    Fn+J  captura"));
     lv_label_set_long_mode(footer_, LV_LABEL_LONG_CLIP);
     auto* footer_font = assets_.load_standard_font(10);
     lv_obj_set_style_text_font(footer_, footer_font ? footer_font : &lv_font_montserrat_10, 0);
@@ -207,15 +210,15 @@ bool HelpPopup::visible() const {
 
 void HelpPopup::update_rows(model::AppPage page) {
     const HelpPage help = help_page_for(page);
-    lv_label_set_text(page_badge_, help.badge);
+    lv_label_set_text(page_badge_, i18n::tr(help.badge));
     for (std::size_t i = 0; i < rows_.size(); ++i) {
         if (i >= help.count) {
             lv_obj_add_flag(rows_[i].row, LV_OBJ_FLAG_HIDDEN);
             continue;
         }
         lv_obj_remove_flag(rows_[i].row, LV_OBJ_FLAG_HIDDEN);
-        lv_label_set_text(rows_[i].key, help.rows[i].key);
-        lv_label_set_text(rows_[i].action, help.rows[i].action);
+        lv_label_set_text(rows_[i].key, i18n::tr(help.rows[i].key));
+        lv_label_set_text(rows_[i].action, i18n::tr(help.rows[i].action));
     }
 }
 

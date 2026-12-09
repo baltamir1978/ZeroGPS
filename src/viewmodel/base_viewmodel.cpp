@@ -15,16 +15,16 @@ static_assert(LV_KEY_ENTER == 10);
 const char* title_for_page(model::AppPage page) {
     switch (page) {
         case model::AppPage::Map:
-            return "Mapa";
+            return i18n::tr("Mapa");
         case model::AppPage::Sky:
-            return "Satélites";
+            return i18n::tr("Satélites");
         case model::AppPage::Tracks:
-            return "Tracks";
+            return i18n::tr("Tracks");
         case model::AppPage::Download:
-            return "Mapas offline";
+            return i18n::tr("Mapas offline");
         case model::AppPage::Home:
         default:
-            return "IGN GPS";
+            return i18n::tr("IGN GPS");
     }
 }
 
@@ -35,7 +35,8 @@ BaseViewModel::BaseViewModel()
       dark_mode_subject_(true),
       current_page_subject_(static_cast<int>(model::AppPage::Home)),
       quit_requested_subject_(false),
-      menu_index_subject_(0) {}
+      menu_index_subject_(0),
+      language_subject_(0) {}
 
 BaseViewModel::~BaseViewModel() = default;
 
@@ -57,6 +58,20 @@ lv_subject_t* BaseViewModel::quit_requested_subject() {
 
 lv_subject_t* BaseViewModel::menu_index_subject() {
     return menu_index_subject_.native();
+}
+
+lv_subject_t* BaseViewModel::language_subject() {
+    return language_subject_.native();
+}
+
+void BaseViewModel::set_language(i18n::Lang lang) {
+    i18n::set_lang(lang);
+    title_subject_.set(title_for_page(current_page()));
+    language_subject_.set(lang == i18n::Lang::En ? 1 : 0);
+}
+
+void BaseViewModel::toggle_language() {
+    set_language(i18n::lang() == i18n::Lang::Es ? i18n::Lang::En : i18n::Lang::Es);
 }
 
 bool BaseViewModel::is_dark_mode() const {
@@ -129,6 +144,12 @@ bool BaseViewModel::handle_key(uint32_t key) {
     // El tema se cambia desde cualquier pantalla.
     if (key == 't' || key == 'T') {
         toggle_dark_mode();
+        return true;
+    }
+
+    // L, en el menú: español / inglés.
+    if (current_page() == model::AppPage::Home && (key == 'l' || key == 'L')) {
+        toggle_language();
         return true;
     }
 

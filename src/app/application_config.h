@@ -10,10 +10,10 @@
 
 namespace app {
 
-// De momento sólo se recuerda el tema. Cada herramienta guardará lo suyo (tarjetas,
-// señales) en ficheros aparte, no aquí.
+// El tema y el idioma. Lo del GPS (mapa, posición, carpeta de teselas) va en maps.conf.
 struct ApplicationConfig {
     bool dark_mode = true;
+    std::string language; // "es", "en"; vacío = el del sistema (LANG)
 };
 
 bool load_application_config(const std::string& path,

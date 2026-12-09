@@ -63,9 +63,9 @@ std::vector<Tile> zone_tiles(const BBox& box, int zmin, int zmax, MapLayer layer
 // El zoom mayor en el que la zona cabe entera en una ventana de w×h píxeles.
 int fit_zoom(const BBox& box, int w, int h, int zmin, int zmax);
 
-// "850 KB", "12,3 MB", "1,4 GB" (coma decimal, como se escribe en España).
+// "850 KB", "12,3 MB", "1,4 GB": coma decimal en español, punto en inglés (i18n).
 std::string format_bytes(long long bytes);
-// "12.345" (punto de millares).
+// "12.345" en español, "12,345" en inglés.
 std::string format_count(long long value);
 
 } // namespace map

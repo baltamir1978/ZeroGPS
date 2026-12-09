@@ -4,6 +4,8 @@
 
 #include "download_screen.h"
 
+#include "i18n.h"
+
 #include "asset_manager.h"
 #include "theme.h"
 
@@ -72,7 +74,7 @@ void DownloadScreen::build_content(lv_obj_t* content) {
         row_boxes_[i] = box;
 
         auto* key = lv_label_create(box);
-        lv_label_set_text(key, kKeys[i]);
+        lv_label_set_text(key, i18n::tr(kKeys[i]));
         lv_obj_set_style_text_font(key, key_font ? key_font : &lv_font_montserrat_12, 0);
         lv_obj_align(key, LV_ALIGN_LEFT_MID, 5, 0);
         row_keys_[i] = key;
@@ -121,9 +123,9 @@ map::BBox DownloadScreen::current_box() const {
 
 std::string DownloadScreen::zone_name() const {
     if (zone_ == 0) {
-        return "Alrededor del mapa";
+        return i18n::tr("Alrededor del mapa");
     }
-    return map::zone_presets()[static_cast<std::size_t>(zone_ - 1)].name;
+    return i18n::tr(map::zone_presets()[static_cast<std::size_t>(zone_ - 1)].name);
 }
 
 std::vector<map::MapLayer> DownloadScreen::chosen_layers() const {
@@ -140,9 +142,9 @@ std::vector<map::MapLayer> DownloadScreen::chosen_layers() const {
 
 std::string DownloadScreen::layers_name() const {
     if (layer_choice_ >= map::kLayerCount) {
-        return "Los tres";
+        return i18n::tr("Los tres");
     }
-    return map::layer_info(static_cast<map::MapLayer>(layer_choice_)).name;
+    return i18n::tr(map::layer_info(static_cast<map::MapLayer>(layer_choice_)).name);
 }
 
 int DownloadScreen::zmax_for(map::MapLayer layer) const {
@@ -347,22 +349,22 @@ void DownloadScreen::refresh() {
         if (zone_ == 0) {
             std::snprintf(buf, sizeof(buf), "‹ %d km ›", kRadiiKm[static_cast<std::size_t>(radius_index_)]);
         } else {
-            std::snprintf(buf, sizeof(buf), "zona entera");
+            std::snprintf(buf, sizeof(buf), "%s", i18n::tr("zona entera"));
         }
         lv_label_set_text(row_values_[2], buf);
         std::snprintf(buf, sizeof(buf), "‹ %d ›", zmin_);
         lv_label_set_text(row_values_[3], buf);
         if (zmax_ >= top_zoom()) {
             // Cada mapa hasta su máximo (topo 17, base 18, satélite 19).
-            std::snprintf(buf, sizeof(buf), "‹ máx. › (%d)", top_zoom());
+            std::snprintf(buf, sizeof(buf), i18n::tr("‹ máx. › (%d)"), top_zoom());
         } else {
-            std::snprintf(buf, sizeof(buf), "‹ %d ›  (máx. %d)", zmax_, top_zoom());
+            std::snprintf(buf, sizeof(buf), i18n::tr("‹ %d ›  (máx. %d)"), zmax_, top_zoom());
         }
         lv_label_set_text(row_values_[4], buf);
-        lv_label_set_text(row_values_[5], ("‹ " + storages_[static_cast<std::size_t>(storage_)].label + " ›").c_str());
+        lv_label_set_text(row_values_[5], ("‹ " + i18n::tr(storages_[static_cast<std::size_t>(storage_)].label) + " ›").c_str());
 
         // Línea 1: tamaño. Se dice cuánto pesa el zoom mayor, que es casi todo.
-        std::snprintf(buf, sizeof(buf), "%s teselas · ~%s   (z%d: %s)", map::format_count(plan_.tiles).c_str(),
+        std::snprintf(buf, sizeof(buf), i18n::tr("%s teselas · ~%s   (z%d: %s)"), map::format_count(plan_.tiles).c_str(),
                       map::format_bytes(plan_.bytes).c_str(), plan_.zmax,
                       map::format_count(plan_.per_zoom[static_cast<std::size_t>(plan_.zmax)]).c_str());
         lv_label_set_text(info_[0], buf);
@@ -370,10 +372,10 @@ void DownloadScreen::refresh() {
 
         // Línea 2: espacio libre.
         if (free_ >= 0) {
-            std::snprintf(buf, sizeof(buf), "Libre: %s  ·  %s", map::format_bytes(free_).c_str(),
+            std::snprintf(buf, sizeof(buf), i18n::tr("Libre: %s  ·  %s"), map::format_bytes(free_).c_str(),
                           storages_[static_cast<std::size_t>(storage_)].tiles_dir.c_str());
         } else {
-            std::snprintf(buf, sizeof(buf), "Libre: ¿?  ·  %s",
+            std::snprintf(buf, sizeof(buf), i18n::tr("Libre: ¿?  ·  %s"),
                           storages_[static_cast<std::size_t>(storage_)].tiles_dir.c_str());
         }
         lv_label_set_text(info_[1], buf);
@@ -382,24 +384,24 @@ void DownloadScreen::refresh() {
         // Línea 3: veredicto.
         lv_color_t verdict_color = kOkColor;
         if (plan_.tiles > map::kMaxTilesPerDownload) {
-            std::snprintf(buf, sizeof(buf), "✖ Demasiado (máx. %s teselas): baja el zoom máx.",
+            std::snprintf(buf, sizeof(buf), i18n::tr("✖ Demasiado (máx. %s teselas): baja el zoom máx."),
                           map::format_count(map::kMaxTilesPerDownload).c_str());
             verdict_color = kErrorColor;
         } else if (free_ >= 0 && plan_.bytes >= free_) {
-            std::snprintf(buf, sizeof(buf), "✖ No cabe: faltan %s", map::format_bytes(plan_.bytes - free_).c_str());
+            std::snprintf(buf, sizeof(buf), i18n::tr("✖ No cabe: faltan %s"), map::format_bytes(plan_.bytes - free_).c_str());
             verdict_color = kErrorColor;
         } else if (free_ >= 0 && plan_.bytes > static_cast<long long>(free_ * kWarnFreeShare)) {
-            std::snprintf(buf, sizeof(buf), "⚠ Cabe justo: usaría el %.0f %% del espacio libre",
+            std::snprintf(buf, sizeof(buf), i18n::tr("⚠ Cabe justo: usaría el %.0f %% del espacio libre"),
                           100.0 * static_cast<double>(plan_.bytes) / static_cast<double>(free_));
             verdict_color = kWarnColor;
         } else {
-            std::snprintf(buf, sizeof(buf), "✔ Cabe. Lo que ya tengas no se vuelve a bajar.");
+            std::snprintf(buf, sizeof(buf), "%s", i18n::tr("✔ Cabe. Lo que ya tengas no se vuelve a bajar."));
         }
         lv_label_set_text(info_[2], buf);
         lv_obj_set_style_text_color(info_[2], verdict_color, 0);
 
-        lv_label_set_text(hint_, can_start_ ? "F/X fila   Z/C cambiar   ENTER descargar"
-                                            : "F/X fila   Z/C cambiar");
+        lv_label_set_text(hint_, can_start_ ? i18n::tr("F/X fila   Z/C cambiar   ENTER descargar")
+                                            : i18n::tr("F/X fila   Z/C cambiar"));
         lv_obj_set_style_text_color(hint_, colors.text_disabled, 0);
         return;
     }
@@ -425,38 +427,38 @@ void DownloadScreen::refresh() {
 
     if (state_ == State::Downloading) {
         if (job_layers_.size() > 1) {
-            std::snprintf(buf, sizeof(buf), "Bajando %s (%zu/%zu) · %s (z%d–%d)",
-                          map::layer_info(current_layer_).name, job_index_ + 1, job_layers_.size(),
+            std::snprintf(buf, sizeof(buf), i18n::tr("Bajando %s (%zu/%zu) · %s (z%d–%d)"),
+                          i18n::tr(map::layer_info(current_layer_).name), job_index_ + 1, job_layers_.size(),
                           zone_name().c_str(), zmin_, zmax_for(current_layer_));
         } else {
-            std::snprintf(buf, sizeof(buf), "Bajando %s · %s (z%d–%d)", map::layer_info(current_layer_).name,
+            std::snprintf(buf, sizeof(buf), i18n::tr("Bajando %s · %s (z%d–%d)"), i18n::tr(map::layer_info(current_layer_).name),
                           zone_name().c_str(), zmin_, zmax_for(current_layer_));
         }
     } else if (p.finished) {
-        std::snprintf(buf, sizeof(buf), "✔ Hecho: %s · %s", layers_name().c_str(), zone_name().c_str());
+        std::snprintf(buf, sizeof(buf), i18n::tr("✔ Hecho: %s · %s"), layers_name().c_str(), zone_name().c_str());
     } else if (p.cancelled) {
-        std::snprintf(buf, sizeof(buf), "Cancelado (lo bajado se queda)");
+        std::snprintf(buf, sizeof(buf), "%s", i18n::tr("Cancelado (lo bajado se queda)"));
     } else {
-        std::snprintf(buf, sizeof(buf), "✖ Parado: %s", p.error.c_str());
+        std::snprintf(buf, sizeof(buf), i18n::tr("✖ Parado: %s"), i18n::tr(p.error.c_str()));
     }
     lv_label_set_text(info_[0], buf);
     lv_obj_set_style_text_color(info_[0],
                                 state_ == State::Downloading || p.finished || p.cancelled ? colors.text : kErrorColor, 0);
 
-    std::snprintf(buf, sizeof(buf), "%s / %s teselas  ·  %d %%", map::format_count(static_cast<long long>(processed)).c_str(),
+    std::snprintf(buf, sizeof(buf), i18n::tr("%s / %s teselas  ·  %d %%"), map::format_count(static_cast<long long>(processed)).c_str(),
                   map::format_count(static_cast<long long>(p.total)).c_str(), permille / 10);
     lv_label_set_text(info_[1], buf);
     lv_obj_set_style_text_color(info_[1], colors.text, 0);
 
-    std::snprintf(buf, sizeof(buf), "Nuevas %s (%s) · ya estaban %s · fallos %s",
+    std::snprintf(buf, sizeof(buf), i18n::tr("Nuevas %s (%s) · ya estaban %s · fallos %s"),
                   map::format_count(static_cast<long long>(p.done)).c_str(), map::format_bytes(p.bytes).c_str(),
                   map::format_count(static_cast<long long>(p.skipped)).c_str(),
                   map::format_count(static_cast<long long>(p.failed)).c_str());
     lv_label_set_text(info_[2], buf);
     lv_obj_set_style_text_color(info_[2], colors.text_disabled, 0);
 
-    lv_label_set_text(hint_, state_ == State::Downloading ? "ESC cancelar (lo bajado se queda)"
-                                                          : "ENTER / ESC volver");
+    lv_label_set_text(hint_, state_ == State::Downloading ? i18n::tr("ESC cancelar (lo bajado se queda)")
+                                                          : i18n::tr("ENTER / ESC volver"));
     lv_obj_set_style_text_color(hint_, colors.text_disabled, 0);
 }
 

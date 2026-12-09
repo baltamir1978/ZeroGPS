@@ -6,6 +6,7 @@
 
 #include "app_page.h"
 #include "gps_session.h"
+#include "i18n.h"
 #include "subjects.h"
 
 #include "lvgl.h"
@@ -38,6 +39,8 @@ public:
     lv_subject_t* quit_requested_subject();
     /** Índice de la entrada resaltada en el menú Home (0..kMenuCount-1). */
     lv_subject_t* menu_index_subject();
+    /** Idioma (0 = español, 1 = inglés): lo miran el menú y lo que guarda la configuración. */
+    lv_subject_t* language_subject();
 
     platform::GpsSession& gps() {
         return gps_;
@@ -46,6 +49,9 @@ public:
     bool is_dark_mode() const;
     void set_dark_mode(bool enabled);
     void toggle_dark_mode();
+
+    void set_language(i18n::Lang lang);
+    void toggle_language();
 
     int menu_index() const;
     model::AppPage current_page() const;
@@ -83,6 +89,7 @@ private:
     reactive::IntSubject current_page_subject_;
     reactive::BoolSubject quit_requested_subject_;
     reactive::IntSubject menu_index_subject_;
+    reactive::IntSubject language_subject_;
 
     platform::GpsSession gps_;
     const void* page_handlers_owner_ = nullptr;

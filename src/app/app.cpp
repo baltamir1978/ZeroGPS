@@ -86,6 +86,8 @@ struct SettingsPersistence {
     viewmodel::BaseViewModel& view_model;
     std::string config_path;
     app::ApplicationConfig last;
+    bool language_chosen = false; // se ha pulsado L en esta sesión (el primer aviso no cuenta)
+    bool language_seen = false;
 };
 
 std::string writable_config_path() {
@@ -115,7 +117,9 @@ void persist_settings_observer(lv_observer_t* observer, lv_subject_t*) {
     }
     ApplicationConfig config;
     config.dark_mode = persistence->view_model.is_dark_mode();
-    if (config.dark_mode == persistence->last.dark_mode) {
+    // El idioma sólo se guarda cuando se ha elegido (L); si no, sigue el del sistema.
+    config.language = persistence->language_chosen ? i18n::code(i18n::lang()) : persistence->last.language;
+    if (config.dark_mode == persistence->last.dark_mode && config.language == persistence->last.language) {
         return;
     }
     persistence->last = config;
@@ -128,6 +132,21 @@ void persist_settings_observer(lv_observer_t* observer, lv_subject_t*) {
     } else {
         LOG_WARN("failed to save config {}: {}", persistence->config_path, error);
     }
+}
+
+// L en el menú: el idioma queda elegido y se guarda. LVGL llama una vez al añadir el
+// observador; esa primera vez no es una elección.
+void persist_language_observer(lv_observer_t* observer, lv_subject_t* subject) {
+    auto* persistence = static_cast<SettingsPersistence*>(lv_observer_get_user_data(observer));
+    if (!persistence) {
+        return;
+    }
+    if (!persistence->language_seen) {
+        persistence->language_seen = true;
+        return;
+    }
+    persistence->language_chosen = true;
+    persist_settings_observer(observer, subject);
 }
 
 class ShortcutController {
@@ -154,7 +173,7 @@ private:
                 const auto result = platform::screenshot::capture_active_screen();
                 if (result.success) {
                     LOG_INFO("screenshot saved: {}", result.path);
-                    toast_->show_highlighted("Guardada en ",
+                    toast_->show_highlighted(i18n::tr("Guardada en "),
                                              result.path,
                                              "",
                                              view::widgets::ToastTone::Success,
@@ -163,7 +182,7 @@ private:
                 }
                 else {
                     LOG_WARN("screenshot failed: {}", result.error);
-                    toast_->show("No se pudo capturar: " + result.error,
+                    toast_->show(i18n::tr("No se pudo capturar: ") + result.error,
                                  view::widgets::ToastTone::Error,
                                  3200);
                 }
@@ -230,7 +249,7 @@ private:
         if (!view_model_.back()) {
             // Ya no hay adónde volver: se recuerda cómo se sale en vez de salir con
             // una pulsación que pudo ser de más.
-            toast_->show_highlighted("Mantén ", "ESC", " para salir", view::widgets::ToastTone::Warning, 2200);
+            toast_->show_highlighted(i18n::tr("Mantén "), "ESC", i18n::tr(" para salir"), view::widgets::ToastTone::Warning, 2200);
         }
     }
 
@@ -313,7 +332,10 @@ int Application::run() {
 
     ApplicationConfig config;
     std::string config_error;
-    if (load_application_config(loaded_config_path, config, config_error)) {
+    // El idioma: el elegido con L (zerogps.conf) o, si no, el del sistema.
+    const bool config_loaded = load_application_config(loaded_config_path, config, config_error);
+    view_model.set_language(i18n::lang_from_code(config.language, i18n::lang_from_environment()));
+    if (config_loaded) {
         view_model.set_dark_mode(config.dark_mode);
         LOG_INFO("loaded config: {} (dark_mode={})",
                  loaded_config_path,
@@ -350,10 +372,13 @@ int Application::run() {
 
     SettingsPersistence persistence{view_model,
                                     user_config_path,
-                                    {view_model.is_dark_mode()}};
+                                    {view_model.is_dark_mode(), config.language}};
     auto* dark_mode_observer = lv_subject_add_observer(view_model.dark_mode_subject(),
                                                         persist_settings_observer,
                                                         &persistence);
+    auto* language_observer = lv_subject_add_observer(view_model.language_subject(),
+                                                       persist_language_observer,
+                                                       &persistence);
 
     bool running = true;
     auto* quit_observer = lv_subject_add_observer(view_model.quit_requested_subject(),
@@ -375,6 +400,9 @@ int Application::run() {
 
     if (quit_observer) {
         lv_observer_remove(quit_observer);
+    }
+    if (language_observer) {
+        lv_observer_remove(language_observer);
     }
     if (dark_mode_observer) {
         lv_observer_remove(dark_mode_observer);

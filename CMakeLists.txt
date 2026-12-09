@@ -6,7 +6,7 @@
 
 cmake_minimum_required(VERSION 3.31)
 
-project(zerogps VERSION 0.5.1 LANGUAGES C CXX)
+project(zerogps VERSION 0.6.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -645,6 +645,8 @@ if(USE_DESKTOP)
         target_link_libraries(${test_name} PRIVATE ${PROJECT_NAME}_model)
         add_test(NAME ${test_name} COMMAND ${test_name})
     endforeach()
+    # Que ningún texto pasado por i18n::tr() se quede sin traducir.
+    add_test(NAME i18n_coverage COMMAND python3 "${CMAKE_CURRENT_SOURCE_DIR}/tests/i18n_coverage.py")
 endif()
 
 # Package deb

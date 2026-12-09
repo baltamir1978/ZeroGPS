@@ -4,6 +4,8 @@
 
 #include "map_screen.h"
 
+#include "i18n.h"
+
 #include "asset_manager.h"
 #include "map_tiles.h"
 #include "offline_zone.h"
@@ -458,11 +460,11 @@ void MapScreen::update_labels() {
     char buf[96];
     if (fix_.valid) {
         std::snprintf(buf, sizeof(buf), "%.5f %.5f  %.0f m  z%d  %d sat%s", fix_.lat, fix_.lon,
-                      fix_.alt_m, view.zoom, fix_.satellites, view.follow ? "" : "  · libre");
+                      fix_.alt_m, view.zoom, fix_.satellites, view.follow ? "" : i18n::tr("  · libre"));
     } else {
-        std::snprintf(buf, sizeof(buf), "Buscando satélites…%s  z%d%s",
-                      gps_.last_position().valid ? " (gris: última posición)" : "", view.zoom,
-                      view.follow ? "" : "  · libre");
+        std::snprintf(buf, sizeof(buf), i18n::tr("Buscando satélites…%s  z%d%s"),
+                      gps_.last_position().valid ? i18n::tr(" (gris: última posición)") : "", view.zoom,
+                      view.follow ? "" : i18n::tr("  · libre"));
     }
     set_text(status_, buf);
 
@@ -477,13 +479,13 @@ void MapScreen::update_labels() {
     }
 
     const auto& layer = map::layer_info(gps_.layer());
-    std::snprintf(buf, sizeof(buf), "%s · %s", layer.name, layer.attribution);
+    std::snprintf(buf, sizeof(buf), "%s · %s", i18n::tr(layer.name), layer.attribution);
     set_text(attribution_, buf);
 
     if (gps_.online()) {
         if (fetcher_.running()) {
             const auto p = fetcher_.progress();
-            std::snprintf(buf, sizeof(buf), "online · bajando %zu/%zu", p.done + p.skipped + p.failed,
+            std::snprintf(buf, sizeof(buf), i18n::tr("online · bajando %zu/%zu"), p.done + p.skipped + p.failed,
                           p.total);
         } else {
             std::snprintf(buf, sizeof(buf), "online");

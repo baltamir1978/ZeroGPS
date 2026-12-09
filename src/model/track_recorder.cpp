@@ -4,6 +4,8 @@
 
 #include "track_recorder.h"
 
+#include "i18n.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -71,7 +73,7 @@ std::string format_distance(double meters) {
     }
     std::snprintf(buf, sizeof(buf), "%.1f km", meters / 1000.0);
     std::string out = buf;
-    std::replace(out.begin(), out.end(), '.', ',');
+    std::replace(out.begin(), out.end(), '.', i18n::decimal_separator());
     return out;
 }
 
