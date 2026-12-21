@@ -23,8 +23,9 @@ namespace {
 namespace fs = std::filesystem;
 
 constexpr std::size_t kBatch = 48;
-// Por debajo de esto se para: no llenar la tarjeta del sistema hasta que falle todo.
-constexpr long long kMinFreeBytes = 64LL * 1024 * 1024;
+// Por debajo de esto se para: no llenar la tarjeta del sistema hasta que falle todo (journal,
+// apt…). El mismo margen que deja ZeroRemote al subir archivos.
+constexpr long long kMinFreeBytes = 200LL * 1024 * 1024;
 // Tandas seguidas sin ninguna tesela buena: no hay red (o el IGN no responde).
 constexpr int kMaxDeadBatches = 2;
 
@@ -37,7 +38,16 @@ bool looks_like_jpeg(const fs::path& path, std::uintmax_t& size) {
     std::ifstream in(path, std::ios::binary);
     unsigned char magic[2] = {0, 0};
     in.read(reinterpret_cast<char*>(magic), 2);
-    return magic[0] == 0xFF && magic[1] == 0xD8;
+    if (magic[0] != 0xFF || magic[1] != 0xD8) {
+        return false;
+    }
+    // Y entera: un JPEG acaba en FF D9. Una descarga cortada a medias (poca cobertura, los 30 s
+    // de tope) empezaba bien y se quedaba para siempre: media tesela gris que ya no se volvía a
+    // bajar porque el fichero existía.
+    unsigned char tail[2] = {0, 0};
+    in.seekg(-2, std::ios::end);
+    in.read(reinterpret_cast<char*>(tail), 2);
+    return in.good() && tail[0] == 0xFF && tail[1] == 0xD9;
 }
 
 } // namespace

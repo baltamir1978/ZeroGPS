@@ -18,6 +18,7 @@
 #include "toast.h"
 
 #include <algorithm>
+#include <csignal>
 #include <cstdlib>
 #include <ctime>
 #include <filesystem>
@@ -56,6 +57,12 @@
 
 namespace app {
 namespace {
+
+volatile std::sig_atomic_t g_terminate = 0;
+
+void on_terminate(int) {
+    g_terminate = 1;
+}
 
 #if !USE_DESKTOP
 // En el aparato nadie le daba a LVGL una forma de dormir: sin `lv_delay_set_cb`,
@@ -380,6 +387,11 @@ int Application::run() {
                                                        persist_language_observer,
                                                        &persistence);
 
+    // SIGTERM (apagado, también el de batería baja de ZeroPower; `systemctl stop` del lanzador):
+    // se sale del bucle como con Esc, y al destruirse la sesión se guarda el track que se estaba
+    // grabando. Sin esto la app moría en el acto y se perdía hasta el último minuto.
+    std::signal(SIGTERM, on_terminate);
+    std::signal(SIGHUP, on_terminate);
     bool running = true;
     auto* quit_observer = lv_subject_add_observer(view_model.quit_requested_subject(),
                                                   quit_requested_observer,
@@ -387,7 +399,7 @@ int Application::run() {
 
     LOG_INFO("LVGL app started at {}x{}", lv_display_get_horizontal_resolution(display),
              lv_display_get_vertical_resolution(display));
-    while (running
+    while (running && !g_terminate
 #if USE_DESKTOP
            && simulator_frame.process_events()
 #endif

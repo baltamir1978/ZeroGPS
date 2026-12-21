@@ -148,6 +148,10 @@ bajo CC-BY 4.0.
 
 ## Estado
 
+**0.6.1** (21-dic-2026): una tesela cuya descarga se corta a medias ya no se queda guardada (se
+vuelve a bajar); al apagarse el aparato se guarda el track que se estaba grabando; se dejan 200 MB
+libres al bajar mapas.
+
 **0.6.0** (9-dic-2026): **en español y en inglés.** Lo pidió ShadowXGP en la tienda. Sale en el
 idioma del sistema (`LANG` que empiece por `es`: español; si no, inglés) y `L` en el menú lo
 cambia y lo guarda en `~/.config/zerogps/zerogps.conf` (`language=es|en`). En inglés también los

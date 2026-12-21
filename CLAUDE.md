@@ -77,7 +77,7 @@ Tools/compilar.sh simulador # abre el simulador en este escritorio (X11)
   `assets/tiles` (Guadarrama z12-14, va en el `.deb`).
 - **`TileDownloader`**: `curl` del sistema en tandas de 48 con `--parallel-max 3` y `-K`
   (reutiliza conexiones; sin enlazar libcurl). `.part` → rename si empieza por `FF D8`. Se
-  para sin espacio (<64 MB) o tras 2 tandas sin nada bueno. Tope 100.000 teselas.
+  para sin espacio (<200 MB, como ZeroRemote) o tras 2 tandas sin nada bueno. Tope 100.000 teselas.
 - **Mapa**: copia las teselas al buffer del canvas (sin `lv_draw`); si falta una, amplía la
   de hasta 4 zooms menos. Refresco por zoom (`map::map_refresh_ms`) y repintado sólo si algo
   se movió ≥2 px. Lo pidió Bruno: el zoom manda en el intervalo, por batería.
@@ -129,6 +129,14 @@ Detalle en la memoria `cardputer-caps-hardware`. Numeración **BCM** del CM0:
   (`*.mp4` en `.gitignore`).
 
 ## Estado
+
+- **0.6.1 (21-dic-2026)**, de la revisión general del código; **sin probar en el aparato** (la app
+  está desinstalada de `cpzero`):
+  - **Teselas cortadas**: una descarga interrumpida empezaba por `FF D8`, se daba por buena y ya
+    no se volvía a bajar. Ahora tiene que acabar en `FF D9` (las 402 de `assets/tiles` acaban así).
+  - **SIGTERM/SIGHUP salen del bucle** y el track que se graba se guarda (antes se perdía hasta
+    el último minuto en un apagado, también el de batería baja de ZeroPower).
+  - Margen de disco al bajar mapas, de 64 a 200 MB.
 
 - **0.6.0 (9-dic-2026) — en español y en inglés.** Ver arriba (Convenciones). `L` en el menú
   (en la ayuda y en la pista), el idioma se guarda al pulsarla; el título de la pantalla y el
