@@ -137,6 +137,9 @@ Detalle en la memoria `cardputer-caps-hardware`. Numeración **BCM** del CM0:
   - **SIGTERM/SIGHUP salen del bucle** y el track que se graba se guarda (antes se perdía hasta
     el último minuto en un apagado, también el de batería baja de ZeroPower).
   - Margen de disco al bajar mapas, de 64 a 200 MB.
+  - Comprobado el 21-dic-2026 que una tesela recién bajada de cada capa (MTN, PNOA, Base) acaba
+    en `FF D9`. Release v0.6.1 y enviada a la tienda:
+    [#1846](https://github.com/CardputerZero/packages/pull/1846).
 
 - **0.6.0 (9-dic-2026) — en español y en inglés.** Ver arriba (Convenciones). `L` en el menú
   (en la ayuda y en la pista), el idioma se guarda al pulsarla; el título de la pantalla y el
